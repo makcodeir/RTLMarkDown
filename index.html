@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A lightweight sketch-style Markdown editor with live preview, BIDI controls, tables, images, emojis, and local export.">
+  <title>RTL Sketch Markdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero sketch-card">
+      <div>
+        <p class="eyebrow">BIDI-ready static editor</p>
+        <h1>RTL Sketch Markdown</h1>
+        <p class="tagline">Write, preview, highlight code, shape images, and download Markdown without a backend.</p>
+      </div>
+      <button id="saveBtn" class="primary-btn doodle-btn" type="button">Save .md</button>
+    </header>
+
+    <nav class="toolbar sketch-card" aria-label="Markdown tools">
+      <div class="tool-group" aria-label="Text direction">
+        <span class="tool-label">Direction</span>
+        <button class="tool-btn active" type="button" data-dir="auto">AUTO</button>
+        <button class="tool-btn" type="button" data-dir="ltr">LTR</button>
+        <button class="tool-btn" type="button" data-dir="rtl">RTL</button>
+      </div>
+
+      <div class="tool-group" aria-label="Insertion tools">
+        <button id="emojiToggle" class="tool-btn" type="button">Emoji</button>
+        <button id="imageInsertBtn" class="tool-btn" type="button">Image</button>
+        <button id="tableToggle" class="tool-btn" type="button">Table</button>
+      </div>
+
+      <div class="image-tools" aria-label="Image options">
+        <label>
+          Align
+          <select id="imageAlign">
+            <option value="center">Center</option>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
+        <label>
+          Width
+          <input id="imageWidth" type="range" min="80" max="900" value="420" step="10">
+          <span id="imageWidthValue">420px</span>
+        </label>
+        <label>
+          Height
+          <input id="imageHeight" type="range" min="0" max="700" value="0" step="10">
+          <span id="imageHeightValue">auto</span>
+        </label>
+        <button id="imageApplyBtn" class="tool-btn" type="button">Apply to image</button>
+      </div>
+    </nav>
+
+    <section id="emojiPanel" class="popover sketch-card" hidden aria-label="Emoji picker"></section>
+
+    <section id="tablePanel" class="popover sketch-card" hidden aria-label="Table generator">
+      <div class="panel-row">
+        <label>Rows <input id="tableRows" type="number" min="1" max="20" value="3"></label>
+        <label>Columns <input id="tableCols" type="number" min="1" max="10" value="3"></label>
+        <button id="insertTableBtn" class="tool-btn" type="button">Insert table</button>
+      </div>
+      <div id="tableGrid" class="table-grid" aria-label="Visual table size selector"></div>
+      <p id="tableHint" class="hint">Pick a grid size or use the inputs above.</p>
+    </section>
+
+    <main class="workspace">
+      <section class="pane editor-pane sketch-card" aria-labelledby="editorTitle">
+        <div class="pane-header">
+          <h2 id="editorTitle">Editor</h2>
+          <span id="directionBadge" class="badge">dir: auto</span>
+        </div>
+        <textarea id="editor" dir="auto" spellcheck="true" aria-label="Markdown editor"># שלום, hello, Markdown!
+
+This lightweight editor supports **RTL**, **LTR**, and mixed BIDI text.
+
+## Try a code block
+
+```js
+const greeting = 'Hello from vanilla JavaScript';
+console.log(greeting);
+```
+
+## Image HTML sample
+
+<img src="https://picsum.photos/640/360" alt="Random sketch inspiration" width="420" data-align="center">
+
+> Use the toolbar to add emojis, images, and tables.
+</textarea>
+      </section>
+
+      <section class="pane preview-pane sketch-card" aria-labelledby="previewTitle">
+        <div class="pane-header">
+          <h2 id="previewTitle">Live Preview</h2>
+          <span class="badge ink-dot">instant</span>
+        </div>
+        <article id="preview" class="markdown-body" dir="auto" aria-live="polite"></article>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js" referrerpolicy="no-referrer"></script>
+  <script src="js/export.js"></script>
+  <script src="js/toolbar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
