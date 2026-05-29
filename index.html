@@ -15,47 +15,54 @@
   <div class="page-shell">
     <header class="hero sketch-card">
       <div>
-        <p class="eyebrow">BIDI-ready static editor</p>
-        <h1>RTL Sketch Markdown</h1>
-        <p class="tagline">Write, preview, highlight code, shape images, and download Markdown without a backend.</p>
+        <p class="eyebrow" data-i18n="heroEyebrow">BIDI-ready static editor</p>
+        <h1 data-i18n="siteTitle">RTL Sketch Markdown</h1>
+        <p class="tagline" data-i18n="siteDescription">Write, preview, highlight code, shape images, and download Markdown without a backend.</p>
       </div>
-      <button id="saveBtn" class="primary-btn doodle-btn" type="button">Save .md</button>
+      <div class="hero-actions">
+        <div id="languageCallout" class="language-callout" dir="rtl" aria-hidden="true" data-i18n="languageCallout">برای فارسی اینجا کلیک کن</div>
+        <button id="languageToggle" class="language-btn doodle-btn" type="button" aria-label="Switch language to Persian" aria-pressed="false">🌐 FA</button>
+        <button id="saveBtn" class="primary-btn doodle-btn" type="button" data-i18n="saveButton">Save .md</button>
+      </div>
     </header>
 
     <nav class="toolbar sketch-card" aria-label="Markdown tools">
       <div class="tool-group" aria-label="Text direction">
-        <span class="tool-label">Direction</span>
+        <span class="tool-label" data-i18n="directionLabel">Direction</span>
         <button class="tool-btn active" type="button" data-dir="auto">AUTO</button>
         <button class="tool-btn" type="button" data-dir="ltr">LTR</button>
         <button class="tool-btn" type="button" data-dir="rtl">RTL</button>
       </div>
 
       <div class="tool-group" aria-label="Insertion tools">
-        <button id="emojiToggle" class="tool-btn" type="button">Emoji</button>
-        <button id="imageInsertBtn" class="tool-btn" type="button">Image</button>
-        <button id="tableToggle" class="tool-btn" type="button">Table</button>
+        <button id="undoBtn" class="tool-btn" type="button" data-i18n="undoButton">Undo</button>
+        <button id="redoBtn" class="tool-btn" type="button" data-i18n="redoButton">Redo</button>
+        <button id="emojiToggle" class="tool-btn" type="button" data-i18n="emojiButton">Emoji</button>
+        <button id="imageInsertBtn" class="tool-btn" type="button" data-i18n="imageButton">Image</button>
+        <button id="tableToggle" class="tool-btn" type="button" data-i18n="tableButton">Table</button>
+        <button id="shortcutsToggle" class="tool-btn help-btn" type="button" aria-haspopup="dialog" aria-controls="shortcutsModal">?</button>
       </div>
 
       <div class="image-tools" aria-label="Image options">
         <label>
-          Align
+          <span data-i18n="alignLabel">Align</span>
           <select id="imageAlign">
-            <option value="center">Center</option>
-            <option value="left">Left</option>
-            <option value="right">Right</option>
+            <option value="center" data-i18n="centerOption">Center</option>
+            <option value="left" data-i18n="leftOption">Left</option>
+            <option value="right" data-i18n="rightOption">Right</option>
           </select>
         </label>
         <label>
-          Width
+          <span data-i18n="widthLabel">Width</span>
           <input id="imageWidth" type="range" min="80" max="900" value="420" step="10">
           <span id="imageWidthValue">420px</span>
         </label>
         <label>
-          Height
+          <span data-i18n="heightLabel">Height</span>
           <input id="imageHeight" type="range" min="0" max="700" value="0" step="10">
           <span id="imageHeightValue">auto</span>
         </label>
-        <button id="imageApplyBtn" class="tool-btn" type="button">Apply to image</button>
+        <button id="imageApplyBtn" class="tool-btn" type="button" data-i18n="applyImageButton">Apply to image</button>
       </div>
     </nav>
 
@@ -63,21 +70,98 @@
 
     <section id="tablePanel" class="popover sketch-card" hidden aria-label="Table generator">
       <div class="panel-row">
-        <label>Rows <input id="tableRows" type="number" min="1" max="20" value="3"></label>
-        <label>Columns <input id="tableCols" type="number" min="1" max="10" value="3"></label>
-        <button id="insertTableBtn" class="tool-btn" type="button">Insert table</button>
+        <label><span data-i18n="rowsLabel">Rows</span> <input id="tableRows" type="number" min="1" max="20" value="3"></label>
+        <label><span data-i18n="columnsLabel">Columns</span> <input id="tableCols" type="number" min="1" max="10" value="3"></label>
+        <button id="insertTableBtn" class="tool-btn" type="button" data-i18n="insertTableButton">Insert table</button>
       </div>
       <div id="tableGrid" class="table-grid" aria-label="Visual table size selector"></div>
-      <p id="tableHint" class="hint">Pick a grid size or use the inputs above.</p>
+      <p id="tableHint" class="hint" data-i18n="tableHint">Pick a grid size or use the inputs above.</p>
+    </section>
+
+    <section id="shortcutsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+      <div class="shortcuts-card sketch-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" data-i18n="shortcutsEyebrow">Keyboard cheat sheet</p>
+            <h2 id="shortcutsTitle" data-i18n="shortcutsTitle">Markdown Shortcuts</h2>
+          </div>
+          <button id="shortcutsClose" class="tool-btn" type="button" aria-label="Close shortcuts help" data-i18n="closeButton">Close</button>
+        </div>
+
+        <div class="shortcut-grid">
+          <article>
+            <h3 data-i18n="editingHeading">Editing</h3>
+            <table>
+              <thead>
+                <tr><th data-i18n="actionHeader">Action</th><th data-i18n="shortcutHeader">Shortcut</th><th data-i18n="whatItDoesHeader">What it does</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-i18n="undoAction">Undo</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td data-i18n="undoDescription">Restores the previous editor state</td></tr>
+                <tr><td data-i18n="redoAction">Redo</td><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td data-i18n="redoDescription">Restores the next editor state</td></tr>
+                <tr><td data-i18n="redoAction">Redo</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td data-i18n="redoAltDescription">Alternative redo shortcut</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article>
+            <h3 data-i18n="formattingHeading">Basic Formatting</h3>
+            <table>
+              <thead>
+                <tr><th data-i18n="actionHeader">Action</th><th data-i18n="shortcutHeader">Shortcut</th><th data-i18n="syntaxHeader">Syntax</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-i18n="boldAction">Bold</td><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td><code>**text**</code></td></tr>
+                <tr><td data-i18n="italicAction">Italic</td><td><kbd>Ctrl</kbd> + <kbd>I</kbd></td><td><code>*text*</code></td></tr>
+                <tr><td data-i18n="underlineAction">Underline</td><td><kbd>Ctrl</kbd> + <kbd>U</kbd></td><td><code>&lt;u&gt;text&lt;/u&gt;</code></td></tr>
+                <tr><td data-i18n="strikethroughAction">Strikethrough</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd></td><td><code>~~text~~</code></td></tr>
+                <tr><td data-i18n="highlightAction">Highlight</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd></td><td><code>==text==</code></td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article>
+            <h3 data-i18n="headingsHeading">Headings</h3>
+            <table>
+              <thead>
+                <tr><th data-i18n="actionHeader">Action</th><th data-i18n="shortcutHeader">Shortcut</th><th data-i18n="syntaxHeader">Syntax</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-i18n="heading1Action">Heading 1</td><td><kbd>Ctrl</kbd> + <kbd>1</kbd></td><td><code># Heading</code></td></tr>
+                <tr><td data-i18n="heading2Action">Heading 2</td><td><kbd>Ctrl</kbd> + <kbd>2</kbd></td><td><code>## Heading</code></td></tr>
+                <tr><td data-i18n="heading3Action">Heading 3</td><td><kbd>Ctrl</kbd> + <kbd>3</kbd></td><td><code>### Heading</code></td></tr>
+                <tr><td data-i18n="increaseLevelAction">Increase level</td><td><kbd>Ctrl</kbd> + <kbd>=</kbd></td><td><span data-i18n="addsSyntax">Adds</span> <code>#</code></td></tr>
+                <tr><td data-i18n="decreaseLevelAction">Decrease level</td><td><kbd>Ctrl</kbd> + <kbd>-</kbd></td><td><span data-i18n="removesSyntax">Removes</span> <code>#</code></td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article>
+            <h3 data-i18n="elementsHeading">Elements</h3>
+            <table>
+              <thead>
+                <tr><th data-i18n="actionHeader">Action</th><th data-i18n="shortcutHeader">Shortcut</th><th data-i18n="syntaxHeader">Syntax</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-i18n="insertLinkAction">Insert Link</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td><code>[Title](URL)</code></td></tr>
+                <tr><td data-i18n="insertImageAction">Insert Image</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd></td><td><code>![Alt](URL)</code></td></tr>
+                <tr><td data-i18n="inlineCodeAction">Inline Code</td><td><kbd>Ctrl</kbd> + <kbd>E</kbd> or <kbd>Ctrl</kbd> + <kbd>`</kbd></td><td><code>`code`</code></td></tr>
+                <tr><td data-i18n="codeBlockAction">Code Block</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>`</kbd></td><td><code>```</code></td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+
+        <p class="hint"><span data-i18n="shortcutFooterBefore">Use</span> <kbd>Cmd</kbd> <span data-i18n="shortcutFooterMiddle">instead of</span> <kbd>Ctrl</kbd> <span data-i18n="shortcutFooterAfter">on macOS. Shortcuts work while the editor is focused.</span></p>
+      </div>
     </section>
 
     <main class="workspace">
       <section class="pane editor-pane sketch-card" aria-labelledby="editorTitle">
         <div class="pane-header">
-          <h2 id="editorTitle">Editor</h2>
+          <h2 id="editorTitle" data-i18n="editorTitle">Editor</h2>
           <span id="directionBadge" class="badge">dir: auto</span>
         </div>
-        <textarea id="editor" dir="auto" spellcheck="true" aria-label="Markdown editor"># שלום, hello, Markdown!
+        <textarea id="editor" dir="auto" spellcheck="true" data-lang="en" aria-label="Markdown editor"># שלום, hello, Markdown!
 
 This lightweight editor supports **RTL**, **LTR**, and mixed BIDI text.
 
@@ -98,8 +182,8 @@ console.log(greeting);
 
       <section class="pane preview-pane sketch-card" aria-labelledby="previewTitle">
         <div class="pane-header">
-          <h2 id="previewTitle">Live Preview</h2>
-          <span class="badge ink-dot">instant</span>
+          <h2 id="previewTitle" data-i18n="previewTitle">Live Preview</h2>
+          <span class="badge ink-dot" data-i18n="instantBadge">instant</span>
         </div>
         <article id="preview" class="markdown-body" dir="auto" aria-live="polite"></article>
       </section>

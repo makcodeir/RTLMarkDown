@@ -4,6 +4,7 @@
   const EMOJIS = ['😀', '😂', '😍', '🤔', '👏', '🔥', '✨', '🚀', '✅', '📌', '📝', '💡', '🌈', '🎯', '⚡', '❤️', '☕', '📚', '🧠', '🛠️'];
   const MAX_GRID_ROWS = 8;
   const MAX_GRID_COLS = 10;
+  let historyApi = null;
 
   function insertAtCursor(textarea, text) {
     const start = textarea.selectionStart;
@@ -15,6 +16,158 @@
     textarea.focus();
     textarea.selectionStart = textarea.selectionEnd = start + text.length;
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function replaceSelection(textarea, text, selectionStart, selectionEnd) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    textarea.value = textarea.value.slice(0, start) + text + textarea.value.slice(end);
+    textarea.focus();
+    textarea.selectionStart = start + selectionStart;
+    textarea.selectionEnd = start + selectionEnd;
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function wrapSelection(textarea, before, after, placeholder) {
+    const selected = textarea.value.slice(textarea.selectionStart, textarea.selectionEnd) || placeholder;
+    replaceSelection(textarea, before + selected + after, before.length, before.length + selected.length);
+  }
+
+  function insertLink(textarea) {
+    const selected = textarea.value.slice(textarea.selectionStart, textarea.selectionEnd);
+    const title = selected || window.prompt('Link title', 'Title') || 'Title';
+    const url = window.prompt('Link URL', 'https://') || 'https://';
+
+    replaceSelection(textarea, `[${title}](${url})`, 1, 1 + title.length);
+  }
+
+  function insertMarkdownImage(textarea) {
+    const alt = window.prompt('Image alt text', 'Alt text') || 'Alt text';
+    const url = window.prompt('Image URL', 'https://') || 'https://';
+
+    replaceSelection(textarea, `![${alt}](${url})`, 2, 2 + alt.length);
+  }
+
+  function setHeadingLevel(textarea, level) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+    const lineEnd = text.indexOf('\n', end);
+    const rangeEnd = lineEnd === -1 ? text.length : lineEnd;
+    const block = text.slice(lineStart, rangeEnd);
+    const prefix = `${'#'.repeat(level)} `;
+    const nextBlock = block
+      .split('\n')
+      .map((line) => prefix + line.replace(/^#{1,6}\s*/, ''))
+      .join('\n');
+
+    textarea.value = text.slice(0, lineStart) + nextBlock + text.slice(rangeEnd);
+    textarea.focus();
+    textarea.selectionStart = lineStart;
+    textarea.selectionEnd = lineStart + nextBlock.length;
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function shiftHeadingLevel(textarea, amount) {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+    const lineEnd = text.indexOf('\n', end);
+    const rangeEnd = lineEnd === -1 ? text.length : lineEnd;
+    const block = text.slice(lineStart, rangeEnd);
+    const nextBlock = block
+      .split('\n')
+      .map((line) => {
+        const match = line.match(/^(#{1,6})\s*(.*)$/);
+        const current = match ? match[1].length : 0;
+        const content = match ? match[2] : line;
+        const next = Math.max(0, Math.min(6, current + amount));
+
+        return next ? `${'#'.repeat(next)} ${content}` : content;
+      })
+      .join('\n');
+
+    textarea.value = text.slice(0, lineStart) + nextBlock + text.slice(rangeEnd);
+    textarea.focus();
+    textarea.selectionStart = lineStart;
+    textarea.selectionEnd = lineStart + nextBlock.length;
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function insertCodeBlock(textarea) {
+    const selected = textarea.value.slice(textarea.selectionStart, textarea.selectionEnd) || 'code';
+    replaceSelection(textarea, `\n\`\`\`\n${selected}\n\`\`\`\n`, 5, 5 + selected.length);
+  }
+
+  function initHistory(editor) {
+    const undoButton = document.getElementById('undoBtn');
+    const redoButton = document.getElementById('redoBtn');
+    const undoStack = [{ value: editor.value, start: editor.selectionStart, end: editor.selectionEnd }];
+    const redoStack = [];
+    const maxHistory = 120;
+    let restoring = false;
+
+    function snapshot() {
+      return {
+        value: editor.value,
+        start: editor.selectionStart,
+        end: editor.selectionEnd
+      };
+    }
+
+    function updateButtons() {
+      undoButton.disabled = undoStack.length <= 1;
+      redoButton.disabled = redoStack.length === 0;
+    }
+
+    function push() {
+      if (restoring) return;
+
+      const current = snapshot();
+      const previous = undoStack[undoStack.length - 1];
+      if (previous && previous.value === current.value && previous.start === current.start && previous.end === current.end) return;
+
+      undoStack.push(current);
+      if (undoStack.length > maxHistory) undoStack.shift();
+      redoStack.length = 0;
+      updateButtons();
+    }
+
+    function restore(state) {
+      restoring = true;
+      editor.value = state.value;
+      editor.focus();
+      editor.selectionStart = state.start;
+      editor.selectionEnd = state.end;
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+      restoring = false;
+      updateButtons();
+    }
+
+    function undo() {
+      if (undoStack.length <= 1) return;
+
+      redoStack.push(undoStack.pop());
+      restore(undoStack[undoStack.length - 1]);
+    }
+
+    function redo() {
+      if (!redoStack.length) return;
+
+      const state = redoStack.pop();
+      undoStack.push(state);
+      restore(state);
+    }
+
+    editor.addEventListener('input', push);
+    undoButton.addEventListener('click', undo);
+    redoButton.addEventListener('click', redo);
+    updateButtons();
+
+    historyApi = { undo, redo, push };
   }
 
   function buildTable(rows, cols) {
@@ -164,10 +317,94 @@
     });
   }
 
+  function initShortcutHelp() {
+    const openButton = document.getElementById('shortcutsToggle');
+    const closeButton = document.getElementById('shortcutsClose');
+    const modal = document.getElementById('shortcutsModal');
+
+    function openModal() {
+      modal.hidden = false;
+      closeButton.focus();
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      openButton.focus();
+    }
+
+    openButton.addEventListener('click', openModal);
+    closeButton.addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!modal.hidden && event.key === 'Escape') closeModal();
+    });
+  }
+
+  function initShortcuts(editor) {
+    editor.addEventListener('keydown', (event) => {
+      const hasModifier = event.ctrlKey || event.metaKey;
+      const key = event.key.toLowerCase();
+
+      if (!hasModifier || event.altKey) return;
+
+      if (!event.shiftKey && key === 'z') {
+        event.preventDefault();
+        historyApi.undo();
+      } else if (!event.shiftKey && key === 'y') {
+        event.preventDefault();
+        historyApi.redo();
+      } else if (event.shiftKey && key === 'z') {
+        event.preventDefault();
+        historyApi.redo();
+      } else if (!event.shiftKey && key === 'b') {
+        event.preventDefault();
+        wrapSelection(editor, '**', '**', 'bold text');
+      } else if (!event.shiftKey && key === 'i') {
+        event.preventDefault();
+        wrapSelection(editor, '*', '*', 'italic text');
+      } else if (!event.shiftKey && key === 'u') {
+        event.preventDefault();
+        wrapSelection(editor, '<u>', '</u>', 'underlined text');
+      } else if (event.shiftKey && key === 'x') {
+        event.preventDefault();
+        wrapSelection(editor, '~~', '~~', 'deleted text');
+      } else if (event.shiftKey && key === 'h') {
+        event.preventDefault();
+        wrapSelection(editor, '==', '==', 'highlighted text');
+      } else if (!event.shiftKey && ['1', '2', '3'].includes(key)) {
+        event.preventDefault();
+        setHeadingLevel(editor, Number(key));
+      } else if (!event.shiftKey && (key === '=' || key === '+')) {
+        event.preventDefault();
+        shiftHeadingLevel(editor, 1);
+      } else if (!event.shiftKey && key === '-') {
+        event.preventDefault();
+        shiftHeadingLevel(editor, -1);
+      } else if (!event.shiftKey && key === 'k') {
+        event.preventDefault();
+        insertLink(editor);
+      } else if (event.shiftKey && key === 'i') {
+        event.preventDefault();
+        insertMarkdownImage(editor);
+      } else if (!event.shiftKey && (key === 'e' || key === '`')) {
+        event.preventDefault();
+        wrapSelection(editor, '`', '`', 'code');
+      } else if (event.shiftKey && (key === 'c' || key === '`')) {
+        event.preventDefault();
+        insertCodeBlock(editor);
+      }
+    });
+  }
+
   function initToolbar(editor) {
+    initHistory(editor);
     initEmojiPicker(editor);
     initImageTool(editor);
     initTableTool(editor);
+    initShortcutHelp();
+    initShortcuts(editor);
   }
 
   window.MarkdownToolbar = {
@@ -175,6 +412,9 @@
     insertAtCursor,
     buildTable,
     buildImageHtml,
-    updateNearestImage
+    updateNearestImage,
+    wrapSelection,
+    setHeadingLevel,
+    shiftHeadingLevel
   };
 })();
