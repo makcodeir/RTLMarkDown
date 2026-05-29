@@ -224,6 +224,10 @@ h2 {
   background: var(--mint);
 }
 
+.zip-btn {
+  background: #ffe08a;
+}
+
 .language-btn {
   min-width: 92px;
   padding: 9px 16px;
@@ -307,6 +311,53 @@ input[type='range'] {
 
 .table-cell.selected {
   background: var(--blue);
+}
+
+.zip-panel {
+  width: min(840px, 100%);
+}
+
+.zip-panel-header {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.zip-panel h2 {
+  color: var(--accent-dark);
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+}
+
+.zip-image-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.zip-image-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(180px, 260px);
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 2px dashed rgba(34, 49, 63, 0.42);
+  border-radius: 15px 20px 13px 18px;
+  background: rgba(255, 253, 241, 0.76);
+}
+
+.zip-image-item code {
+  overflow-wrap: anywhere;
+  font-family: var(--font-code);
+  font-size: 0.82rem;
+}
+
+.zip-image-item input[type='text'] {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px 15px 9px 13px;
+  background: #fffdf1;
 }
 
 .workspace {
@@ -511,6 +562,10 @@ input[type='range'] {
 
   .filename-control {
     width: 100%;
+  }
+
+  .zip-image-item {
+    grid-template-columns: 1fr;
   }
 
   .emoji-list {

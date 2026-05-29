@@ -27,6 +27,7 @@
           <input id="filenameInput" type="text" value="document.md" spellcheck="false" autocomplete="off" aria-label="Markdown file name">
         </label>
         <button id="saveBtn" class="primary-btn doodle-btn" type="button" data-i18n="saveButton">Save .md</button>
+        <button id="zipExportToggle" class="primary-btn zip-btn doodle-btn" type="button" data-i18n="zipExportButton">Export as ZIP</button>
       </div>
     </header>
 
@@ -80,6 +81,19 @@
       </div>
       <div id="tableGrid" class="table-grid" aria-label="Visual table size selector"></div>
       <p id="tableHint" class="hint" data-i18n="tableHint">Pick a grid size or use the inputs above.</p>
+    </section>
+
+    <section id="zipExportPanel" class="popover zip-panel sketch-card" hidden aria-label="ZIP export options">
+      <div class="panel-row zip-panel-header">
+        <div>
+          <h2 data-i18n="zipPanelTitle">ZIP export</h2>
+          <p class="hint" data-i18n="zipPanelHint">Select images to bundle and name their local files.</p>
+        </div>
+        <button id="zipRefreshBtn" class="tool-btn" type="button" data-i18n="zipRefreshButton">Refresh images</button>
+      </div>
+      <div id="zipImageList" class="zip-image-list"></div>
+      <p id="zipStatus" class="hint" aria-live="polite"></p>
+      <button id="zipDownloadBtn" class="primary-btn doodle-btn" type="button" data-i18n="zipDownloadButton">Download ZIP</button>
     </section>
 
     <section id="shortcutsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
@@ -197,6 +211,7 @@ console.log(greeting);
   <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" referrerpolicy="no-referrer"></script>
   <script src="js/export.js"></script>
   <script src="js/toolbar.js"></script>
   <script src="js/app.js"></script>
