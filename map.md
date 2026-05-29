@@ -43,36 +43,36 @@ This manifesto explains how future agents must use and maintain `map.md`. This m
 - Owns: HTML document metadata, static GitHub Pages-compatible page shell, CDN links, toolbar DOM, popover/modal DOM, hero language/save controls, editor textarea, preview article, script loading order.
 - Connections:
   - Depends on `Visual Design System` because every major element uses classes styled in `css/style.css`, including `sketch-card`, `toolbar`, `tool-btn`, `popover`, `modal-backdrop`, `workspace`, `pane`, and `markdown-body`.
-  - Depends on `Core App Runtime` because `#editor`, `#preview`, `#saveBtn`, `#languageToggle`, `#directionBadge`, and `[data-dir]` are queried and controlled by `js/app.js`.
+  - Depends on `Core App Runtime` because `#editor`, `#preview`, `#saveBtn`, `#filenameInput`, `#languageToggle`, `#directionBadge`, and `[data-dir]` are queried and controlled by `js/app.js`.
   - Depends on `Toolbar and Editing Tools` because toolbar buttons and panels are wired by `js/toolbar.js`: `#undoBtn`, `#redoBtn`, `#emojiToggle`, `#emojiPanel`, `#imageInsertBtn`, `#imageAlign`, `#imageWidth`, `#imageHeight`, `#imageApplyBtn`, `#tableToggle`, `#tablePanel`, `#tableRows`, `#tableCols`, `#insertTableBtn`, `#tableGrid`, `#tableHint`, `#shortcutsToggle`, `#shortcutsModal`, and `#shortcutsClose`.
-  - Depends on `Export and Local File Operations` because `#saveBtn` triggers `window.MarkdownExport.downloadMarkdown` through `js/app.js`.
+  - Depends on `Export and Local File Operations` because `#saveBtn` triggers `window.MarkdownExport.downloadMarkdown` through `js/app.js`, using the sanitized value from `#filenameInput`.
   - Depends on `External Runtime Dependencies` because Marked and Prism CDN scripts must load before `js/app.js`, while local scripts must load in this order: `js/export.js`, `js/toolbar.js`, `js/app.js`.
 - Capabilities:
-  - Keywords: `html-shell`, `static-page`, `github-pages`, `toolbar-markup`, `editor-textarea`, `live-preview-container`, `popover-markup`, `shortcuts-modal`, `cdn-links`, `script-order`, `accessibility-labels`, `sample-content`, `bidi-buttons`, `language-toggle`, `save-button`.
+  - Keywords: `html-shell`, `static-page`, `github-pages`, `toolbar-markup`, `editor-textarea`, `live-preview-container`, `popover-markup`, `shortcuts-modal`, `cdn-links`, `script-order`, `accessibility-labels`, `sample-content`, `bidi-buttons`, `language-toggle`, `save-button`, `filename-input`, `custom-filename`.
 
 ## Visual Design System
 
 - Files: `css/style.css`
-- Owns: global CSS variables, sketch theme, hand-drawn typography, background texture, card borders/shadows, hero action/callout styling, toolbar layout, editor/preview split pane, Markdown preview styling, popovers, table grid, image alignment, shortcut modal, responsive breakpoints, disabled toolbar button states.
+- Owns: global CSS variables, sketch theme, hand-drawn typography, background texture, card borders/shadows, hero action/callout styling, filename input styling, toolbar layout, editor/preview split pane, Markdown preview styling, popovers, table grid, image alignment, shortcut modal, responsive breakpoints, disabled toolbar button states.
 - Connections:
   - Depends on `Application Shell` because CSS selectors target DOM classes and IDs defined in `index.html`.
   - Supports `Core App Runtime` by styling rendered Markdown inside `.markdown-body`, including headings, blockquotes, tables, code blocks, inline code, images, and `mark` highlights created before Marked parsing.
-  - Supports `Toolbar and Editing Tools` by styling `.emoji-list`, `.emoji-btn`, `.table-grid`, `.table-cell.selected`, `.help-btn`, `.modal-backdrop`, `.shortcuts-card`, `.shortcut-grid`, `kbd`, `[hidden]`, and `.tool-btn:disabled`.
+  - Supports `Toolbar and Editing Tools` by styling `.emoji-list`, `.emoji-btn`, `.table-grid`, `.table-cell.selected`, `.filename-control`, `.help-btn`, `.modal-backdrop`, `.shortcuts-card`, `.shortcut-grid`, `kbd`, `[hidden]`, and `.tool-btn:disabled`.
 - Capabilities:
-  - Keywords: `sketch-theme`, `hand-drawn-ui`, `css-variables`, `responsive-layout`, `split-pane`, `hero-actions`, `language-callout`, `toolbar-style`, `popover-style`, `modal-style`, `markdown-preview-style`, `image-alignment-style`, `table-style`, `code-style`, `keycap-style`, `highlight-style`, `disabled-button-style`, `mobile-layout`.
+  - Keywords: `sketch-theme`, `hand-drawn-ui`, `css-variables`, `responsive-layout`, `split-pane`, `hero-actions`, `language-callout`, `filename-control-style`, `toolbar-style`, `popover-style`, `modal-style`, `markdown-preview-style`, `image-alignment-style`, `table-style`, `code-style`, `keycap-style`, `highlight-style`, `disabled-button-style`, `mobile-layout`.
 
 ## Core App Runtime
 
 - Files: `js/app.js`
-- Owns: DOM startup, Marked configuration, debounced live preview rendering, Prism re-highlighting after renders, highlight syntax preprocessing, English/Persian page chrome and shortcut-documentation translation, direction toggling, save button binding, initial application boot.
+- Owns: DOM startup, Marked configuration, debounced live preview rendering, Prism re-highlighting after renders, highlight syntax preprocessing, English/Persian page chrome and shortcut-documentation translation, direction toggling, save filename normalization, save button binding, initial application boot.
 - Connections:
-  - Depends on `Application Shell` for DOM IDs and buttons: `#editor`, `#preview`, `#saveBtn`, `#languageToggle`, `#directionBadge`, and `[data-dir]`.
+  - Depends on `Application Shell` for DOM IDs and buttons: `#editor`, `#preview`, `#saveBtn`, `#filenameInput`, `#languageToggle`, `#directionBadge`, and `[data-dir]`.
   - Depends on `Toolbar and Editing Tools` because boot calls `window.MarkdownToolbar.initToolbar(editor)` before binding app-level events.
-  - Depends on `Export and Local File Operations` because save handling calls `window.MarkdownExport.downloadMarkdown(editor.value, 'document.md')`.
+  - Depends on `Export and Local File Operations` because save handling calls `window.MarkdownExport.downloadMarkdown(editor.value, filename)`, where `filename` comes from `#filenameInput`, invalid filename characters are replaced with `-`, blank names fall back to `document.md`, and `.md` is appended when missing.
   - Depends on `External Runtime Dependencies` because it calls global `marked` and `Prism` loaded from CDNs.
   - Shares editor input events with `Toolbar and Editing Tools`: toolbar insertions dispatch `input`, which triggers debounced preview rendering and history tracking.
 - Capabilities:
-  - Keywords: `app-init`, `marked-config`, `live-preview`, `debounce`, `prism-highlight`, `code-highlighting`, `highlight-markdown`, `mark-rendering`, `language-toggle`, `ui-translation`, `shortcut-doc-translation`, `lang-en`, `lang-fa`, `bidi-direction`, `dir-auto`, `dir-ltr`, `dir-rtl`, `save-binding`, `input-render-loop`.
+  - Keywords: `app-init`, `marked-config`, `live-preview`, `debounce`, `prism-highlight`, `code-highlighting`, `highlight-markdown`, `mark-rendering`, `language-toggle`, `ui-translation`, `shortcut-doc-translation`, `lang-en`, `lang-fa`, `bidi-direction`, `dir-auto`, `dir-ltr`, `dir-rtl`, `save-binding`, `filename-normalization`, `custom-filename`, `input-render-loop`.
 
 ## Toolbar and Editing Tools
 
@@ -120,11 +120,11 @@ This manifesto explains how future agents must use and maintain `map.md`. This m
 - Files: `js/export.js`, `js/app.js`, `index.html`
 - Owns: local Markdown file download using `Blob`, `URL.createObjectURL`, a temporary anchor element, and URL cleanup.
 - Connections:
-  - Depends on `Application Shell` because the visible save trigger is `#saveBtn` in `index.html`.
-  - Depends on `Core App Runtime` because `js/app.js` binds `#saveBtn` to `window.MarkdownExport.downloadMarkdown(editor.value, 'document.md')`.
+  - Depends on `Application Shell` because the visible save trigger is `#saveBtn` and the filename source is `#filenameInput` in `index.html`.
+  - Depends on `Core App Runtime` because `js/app.js` binds `#saveBtn` to `window.MarkdownExport.downloadMarkdown(editor.value, filename)` after normalizing `#filenameInput`.
   - Has no backend or network dependency; it is browser-only and GitHub Pages compatible.
 - Capabilities:
-  - Keywords: `download-md`, `blob-export`, `local-save`, `document-md`, `object-url`, `static-export`, `github-pages-compatible`, `no-backend`.
+  - Keywords: `download-md`, `blob-export`, `local-save`, `document-md`, `custom-filename`, `filename-input`, `filename-normalization`, `object-url`, `static-export`, `github-pages-compatible`, `no-backend`.
 
 ## External Runtime Dependencies
 
@@ -170,8 +170,8 @@ This manifesto explains how future agents must use and maintain `map.md`. This m
   - `Visual Design System` styles the modal and keycap display.
   - When shortcuts change, update all three places together and update this `map.md` section.
 - Save flow:
-  - `Application Shell` provides `#saveBtn`.
-  - `Core App Runtime` reads the editor content and calls `Export and Local File Operations`.
+  - `Application Shell` provides `#saveBtn` and `#filenameInput`.
+  - `Core App Runtime` reads the editor content, normalizes the filename from `#filenameInput`, updates the input to the final `.md` filename, and calls `Export and Local File Operations`.
   - `Export and Local File Operations` performs the browser download.
 
 ## Change Routing Examples
@@ -180,5 +180,5 @@ This manifesto explains how future agents must use and maintain `map.md`. This m
 - Change live preview parsing: update `Core App Runtime`; inspect `External Runtime Dependencies` if parser or highlighter versions/features change.
 - Change image behavior: update `Toolbar and Editing Tools`; inspect `Visual Design System` for preview layout and `Application Shell` for controls.
 - Change app layout or toolbar placement: update `Application Shell` and `Visual Design System`; inspect `Toolbar and Editing Tools` only if IDs or controls change.
-- Change download filename or export type: update `Export and Local File Operations` and the save binding in `Core App Runtime` if call arguments change.
+- Change download filename UI, filename normalization, or export type: update `Application Shell`, `Visual Design System`, `Core App Runtime`, and `Export and Local File Operations` if call arguments change.
 - Add a new file or folder: update `Project Structure`, add or modify the relevant capability section, and list all dependencies explicitly.

@@ -4,6 +4,7 @@
   const editor = document.getElementById('editor');
   const preview = document.getElementById('preview');
   const saveButton = document.getElementById('saveBtn');
+  const filenameInput = document.getElementById('filenameInput');
   const languageToggle = document.getElementById('languageToggle');
   const languageCallout = document.getElementById('languageCallout');
   const directionBadge = document.getElementById('directionBadge');
@@ -15,6 +16,7 @@
       siteDescription: 'Write, preview, highlight code, shape images, and download Markdown without a backend.',
       languageCallout: 'برای فارسی اینجا کلیک کن',
       saveButton: 'Save .md',
+      filenameLabel: 'File name',
       directionLabel: 'Direction',
       undoButton: 'Undo',
       redoButton: 'Redo',
@@ -77,6 +79,7 @@
       siteDescription: 'مارک‌داون بنویس، پیش‌نمایش بگیر، کد را برجسته کن، تصویرها را شکل بده و بدون بک‌اند دانلود کن.',
       languageCallout: 'Click here for English',
       saveButton: 'ذخیره .md',
+      filenameLabel: 'نام فایل',
       directionLabel: 'جهت متن',
       undoButton: 'بازگشت',
       redoButton: 'انجام دوباره',
@@ -199,6 +202,14 @@
     });
   }
 
+  function getMarkdownFilename() {
+    const rawName = filenameInput.value.trim();
+    const safeName = rawName.replace(/[\\/:*?"<>|]+/g, '-').replace(/^\.+$/, '');
+    const fallbackName = safeName || 'document';
+
+    return fallbackName.toLowerCase().endsWith('.md') ? fallbackName : `${fallbackName}.md`;
+  }
+
   function bindEvents() {
     const debouncedRender = debounce(renderMarkdown, 90);
 
@@ -212,7 +223,10 @@
     });
 
     saveButton.addEventListener('click', () => {
-      window.MarkdownExport.downloadMarkdown(editor.value, 'document.md');
+      const filename = getMarkdownFilename();
+
+      filenameInput.value = filename;
+      window.MarkdownExport.downloadMarkdown(editor.value, filename);
     });
   }
 
